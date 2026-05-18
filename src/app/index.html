@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Mapa do Clima </title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Leaflet para mapas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🌍</span>
+                <span class="logo-text">Mapa do Clima </span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Início</a></li>
+                <li><a href="#dashboard" class="nav-link">Relatório</a></li>
+                <li><a href="#map" class="nav-link">Mapa</a></li>
+                <li><a href="desafio.html" class="nav-link">Desafio</a></li>
+                <li><a href="#about" class="nav-link">Sobre</a></li>
+                <li><a href="#login" class="nav-link login-btn" onclick="openLoginModal()">Conectar</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Mapeamento em Tempo Real de Mudanças Climáticas</h1>
+            <p class="hero-subtitle">Monitore e analise padrões climáticos globais com dados científicos precisos</p>
+            <button class="btn btn-primary" onclick="scrollToSection('dashboard')">Explorar Dados</button>
+            <button class="btn btn-secondary" onclick="scrollToSection('map')">Ver Mapa</button>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div class="stat-number">+1.2°C</div>
+                <div class="stat-label">Aquecimento Global</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">428</div>
+                <div class="stat-label">Regiões Monitoradas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Monitoramento Ativo</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="dashboard">
+        <div class="container">
+            <h2 class="section-title">Dashboard de Dados Climáticos</h2>
+            <p class="section-subtitle">Informações em tempo real das principais regiões do mundo</p>
+
+            <div class="region-selector">
+                <label for="region-select">Selecionar Região:</label>
+                <select id="region-select" onchange="updateRegionData()">
+                    <option value="global">Global</option>
+                    <option value="americas">Américas</option>
+                    <option value="europe">Europa</option>
+                    <option value="africa">África</option>
+                    <option value="asia">Ásia</option>
+                    <option value="oceania">Oceania</option>
+                </select>
+            </div>
+
+            <div class="stats-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">🌡️</div>
+                    <div class="metric-content">
+                        <div lass="metric-label">Temperatura Média</div>
+                        <div class="metric-value" id="temp-value">20°C</div>
+                        <div class="metric-change positive">↑ +0.2° em 24h</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">💧</div>
+                    <div class="metric-content">
+                        <div class="metric-label">Umidade</div>
+                        <div class="metric-value" id="humidity-value">72%</div>
+                        <div class="metric-change">↓ -3% em 24h</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">�</div>
+                    <div class="metric-content">
+                        <div class="metric-label">Água Potável em São Paulo</div>
+                        <div class="metric-value" id="water-availability-value">94%</div>
+                        <div class="metric-change positive">Alta cobertura urbana</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">�💨</div>
+                    <div class="metric-content">
+                        <div class="metric-label">Velocidade do Vento</div>
+                        <div class="metric-value" id="wind-value">12.5 km/h</div>
+                        <div class="metric-change">→ Estável</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">☁️</div>
+                    <div class="metric-content">
+                        <div class="metric-label">Cobertura de Nuvens</div>
+                        <div class="metric-value" id="clouds-value">45%</div>
+                        <div class="metric-change negative">↑ +8% em 24h</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">🌊</div>
+                    <div class="metric-content">
+                        <div class="metric-label">Nível do Mar</div>
+                        <div class="metric-value" id="sea-level-value">0.45m</div>
+                        <div class="metric-change positive">↑ +1.2mm em 24h</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">🎯</div>
+                    <div class="metric-content">
+                        <div class="metric-label">Índice de Qualidade do Ar</div>
+                        <div class="metric-value" id="aqi-value">68</div>
+                        <div class="metric-change">Moderado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>Tendência de Temperatura (últimos 12 meses)</h3>
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Emissões de CO₂ por Região</h3>
+                    <canvas id="emissionsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="water-availability-section">
+                <h3>Disponibilidade de Água Potável em São Paulo</h3>
+                <p>São Paulo mantém alta cobertura de água potável na área urbana, apoiada por programas de conservação hídrica e investimentos em infraestrutura de distribuição.</p>
+                <ul class="water-metrics-list">
+                    <li>Disponibilidade média diária: <strong>94%</strong></li>
+                    <li>Perdas na rede: <strong>7.2%</strong></li>
+                    <li>Projetos de sustentabilidade em andamento: <strong>7</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map" class="map-section">
+        <div class="container">
+            <h2 class="section-title">Mapa Interativo Global</h2>
+            <p class="section-subtitle">Explore dados climáticos em diferentes regiões do mundo</p>
+            <div id="map-container" class="map-container">
+                <div id="map"></div>
+            </div>
+            <div class="map-controls">
+                <button class="map-btn" onclick="zoomIn()">🔍+</button>
+                <button class="map-btn" onclick="resetMap()">Reset</button>
+                <button class="map-btn" onclick="zoomOut()">🔍-</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">Sobre ClimateMap</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="about-icon">📊</div>
+                    <h3>Dados Precisos</h3>
+                    <p>Utilizamos dados de fontes científicas confiáveis como NASA, NOAA e outras agências meteorológicas internacionais para garantir precisão.</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">🌐</div>
+                    <h3>Cobertura Global</h3>
+                    <p>Monitoramos mudanças climáticas em todas as regiões do planeta com estações de coleta de dados distribuídas estrategicamente.</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">⚡</div>
+                    <h3>Tempo Real</h3>
+                    <p>Atualizações contínuas permitem acompanhar mudanças climáticas conforme elas ocorrem, sem atrasos significativos.</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">🔐</div>
+                    <h3>Segurança de Dados</h3>
+                    <p>Seus dados estão protegidos com criptografia de ponta e conformidade com regulamentações internacionais de privacidade.</p>
+                </div>
+            </div>
+
+            <div class="mission-section">
+                <h3>Nossa Missão</h3>
+                <p>ClimateMap foi desenvolvida com o objetivo de democratizar o acesso a informações climáticas precisas e atualizadas. Acreditamos que uma população bem informada é essencial para tomar decisões responsáveis sobre o meio ambiente e o futuro do nosso planeta.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <h2>Conectar à Sua Conta</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox">
+                        <input type="checkbox" name="remember">
+                        Lembrar-me
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Conectar</button>
+                <p class="login-footer">Não tem conta? <a href="#" onclick="toggleSignUp()">Criar uma nova</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>ClimateMap</h4>
+                    <p>Monitoramento científico de mudanças climáticas globais em tempo real.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links Rápidos</h4>
+                    <ul>
+                        <li><a href="#home">Início</a></li>
+                        <li><a href="#dashboard">Dashboard</a></li>
+                        <li><a href="#map">Mapa</a></li>
+                        <li><a href="#about">Sobre</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contato</h4>
+                    <ul>
+                        <li>Email: info@climatemap.com</li>
+                        <li>Telefone: +55 (11) 3000-0000</li>
+                        <li>Endereço: São Paulo, Brasil</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Redes Sociais</h4>
+                    <ul class="social-links">
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">Facebook</a></li>
+                        <li><a href="#">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 ClimateMap. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>
